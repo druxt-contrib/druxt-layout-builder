@@ -57,6 +57,12 @@ describe('findPrivateRefs', () => {
     expect(
       hostsIn('https://example.com/releases/deploy@10.0.0.8:build')
     ).toEqual([])
+    expect(
+      hostsIn('https://example.com/releases/foo+deploy@10.0.0.8:build')
+    ).toEqual([])
+    expect(
+      hostsIn('[docs](https://example.com/a) (deploy@10.0.0.8:team/repo.git)')
+    ).toEqual(['10.0.0.8'])
     expect(hostsIn('deploy@10.0.0.8:team/repo.git')).toEqual(['10.0.0.8'])
   })
 

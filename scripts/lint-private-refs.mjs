@@ -62,11 +62,17 @@ const URL_HOST =
  * `deploy@10.0.0.8:team/repo.git` is a private host in a form the pattern
  * above never sees. The colon and something after it are required, and that
  * is what separates a remote from a version such as `eslint@10.0.0`, whose
- * host would otherwise read as an RFC1918 address. A user after a slash is part
- * of a URL's path, not the start of a remote.
+ * host would otherwise read as an RFC1918 address.
  */
 const SCP_HOST =
   /(?<![A-Za-z0-9._/-])[A-Za-z0-9._-]+@(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+):(?=[^\s:])/g
+
+/**
+ * A whole URL. `user@host:` in its path is not a remote, so the SCP pattern
+ * reads the line without its URLs. It stops at a quote, bracket or comma, so
+ * a remote beside the URL is still read.
+ */
+const URL_SPAN = /[a-z][a-z0-9+.-]*:\/\/[^\s"'`<>(),;]+/gi
 
 /**
  * The IPv4 address inside an IPv4-mapped IPv6 literal, else the host as given.
@@ -114,8 +120,11 @@ export function findPrivateRefs(text) {
     // A host written as `https://user@host:8080/` matches both patterns, so
     // the same host on the same line is reported once.
     const seen = new Set()
-    for (const pattern of [URL_HOST, SCP_HOST]) {
-      for (const match of line.matchAll(pattern)) {
+    for (const [pattern, source] of [
+      [URL_HOST, line],
+      [SCP_HOST, line.replace(URL_SPAN, ' ')],
+    ]) {
+      for (const match of source.matchAll(pattern)) {
         const host = mappedToIpv4(
           match[1].replace(/^\[|\]$/g, '').replace(/[.:]+$/, '')
         )
