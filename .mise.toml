@@ -60,9 +60,8 @@ description = "Everything the pipelines run, except the end-to-end suite"
 depends = ["lint", "test"]
 
 # ---------------------------------------------------------------------------
-# Git hooks. Run once per clone. `npm install` does this for you via
-# scripts/postinstall.mjs; this task is here for the case where someone has
-# skipped install scripts.
+# Git hooks. Run once per clone. An install does not do this, because a package
+# script would run on a consumer's install too.
 # ---------------------------------------------------------------------------
 [tasks."hooks:install"]
 description = "Point git at the committed .githooks/ directory"

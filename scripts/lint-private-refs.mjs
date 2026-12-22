@@ -62,10 +62,11 @@ const URL_HOST =
  * `deploy@10.0.0.8:team/repo.git` is a private host in a form the pattern
  * above never sees. The colon and something after it are required, and that
  * is what separates a remote from a version such as `eslint@10.0.0`, whose
- * host would otherwise read as an RFC1918 address.
+ * host would otherwise read as an RFC1918 address. A user after a slash is part
+ * of a URL's path, not the start of a remote.
  */
 const SCP_HOST =
-  /\b[A-Za-z0-9._-]+@(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+):(?=[^\s:])/g
+  /(?<![A-Za-z0-9._/-])[A-Za-z0-9._-]+@(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+):(?=[^\s:])/g
 
 /**
  * The IPv4 address inside an IPv4-mapped IPv6 literal, else the host as given.

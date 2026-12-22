@@ -53,6 +53,13 @@ describe('findPrivateRefs', () => {
     expect(hostsIn('http://[fe80::1]/')).toEqual(['fe80::1'])
   })
 
+  test('leaves an SCP-style reference inside a public URL alone', () => {
+    expect(
+      hostsIn('https://example.com/releases/deploy@10.0.0.8:build')
+    ).toEqual([])
+    expect(hostsIn('deploy@10.0.0.8:team/repo.git')).toEqual(['10.0.0.8'])
+  })
+
   test('leaves public hosts alone', () => {
     expect(hostsIn('https://druxtjs.org/docs')).toEqual([])
     expect(hostsIn('http://[2001:db8::1]/')).toEqual([])
